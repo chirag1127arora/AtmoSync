@@ -1,20 +1,28 @@
 # AtmoSync: Cold-Chain Monitoring & Risk Intelligence
 
+[![Live Streamlit App](https://img.shields.io/badge/Live%20Dashboard-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://atmosync-ivrcn5kynwcpw964kp9azr.streamlit.app/)
+
 End-to-end data analytics and machine learning project for monitoring temperature-sensitive shipments (vaccines, insulin pens, biologic injectables, dairy desserts) using IoT logger readings and chain-of-custody logs.
+
+## Live Demo
+**[Open AtmoSync Intelligence Dashboard](https://atmosync-ivrcn5kynwcpw964kp9azr.streamlit.app/)**
+
+![AtmoSync Dashboard](AtmoSync%20Dashboard.jpg)
+
+## Key Dashboard Highlights
+- **Total Shipments:** 20
+- **High Risk Shipments:** 13
+- **Avg Excursion (%):** 9.8%
+- **Anomalous Readings (Isolation Forest):** 60
 
 ## Project Structure
 ```text
-├── AtmoSync_Complete_Week1_to_4.ipynb   # Full EDA, Cleaning, Feature Engineering & ML
-├── AtmoSync_Week_1_Exploration.ipynb    # Week 1: Data Loading & Validation
-├── AtmoSync_Week_2_Cleaning_Outliers.ipynb # Week 2: Imputation & IQR Outlier Detection
-├── AtmoSync_Week_3_Merging_EDA.ipynb    # Week 3: Master Dataset & Visualizations
-├── AtmoSync_Week_4_ML_Risk_Scoring.ipynb # Week 4: Risk Scoring, Isolation Forest & RF
-├── app.py                               # Interactive Streamlit Dashboard
-├── requirements.txt                     # Python dependencies
+AtmoSync/
+├── AtmoSync_Complete_Week1_to_4.ipynb     # Complete notebook (Weeks 1–4: EDA to ML)
+├── app.py                                 # Interactive Streamlit Dashboard
+├── atmosync_master_cleaned.csv            # Cleaned master dataset
+├── atmosync_shipment_kpis.csv             # Aggregated shipment KPIs
+├── cold_chain_shipment_temperature_and_humidity_*  # Raw dataset files (4 CSVs)
+├── AtmoSync Dashboard.jpg                 # Dashboard preview screenshot
+├── requirements.txt                       # Python dependencies
 └── README.md
-```
-
-## Live Deployment (Streamlit Cloud)
-1. Push this repository to GitHub (along with exported `atmosync_master_cleaned.csv` and `atmosync_shipment_kpis.csv`).
-2. Go to [share.streamlit.io](https://share.streamlit.io/) and sign in with GitHub.
-3. Click **New app**, select your repository, set **Main file path** to `app.py`, and click **Deploy**.
