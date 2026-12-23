@@ -1,0 +1,31 @@
+id,shipment_ref,cargo,pallets,departed_at,receiver_verdict
+1,CC-477489,insulin pens,25,2026-07-06 17:15:09,accepted
+2,CC-847871,dairy desserts,23,2026-07-28 16:30:22,accepted
+3,CC-816377,vaccines,2,2026-07-02 08:15:20,accepted
+4,CC-652443,insulin pens,16,2026-07-31 08:47:29,rejected
+5,CC-219733,biologic injectables,3,2026-08-28 09:51:42,accepted with note
+6,CC-082618,dairy desserts,4,2026-07-03 02:47:22,accepted
+7,CC-690730,vaccines,6,2026-07-14 10:11:22,accepted
+8,CC-855362,insulin pens,17,2026-08-17 21:37:24,accepted
+9,CC-775612,insulin pens,20,2026-08-11 15:25:23,accepted
+10,CC-086469,biologic injectables,10,2026-08-24 11:59:32,accepted with note
+11,CC-430161,vaccines,21,2026-07-24 11:54:51,accepted with note
+12,CC-605253,biologic injectables,4,2026-07-22 18:17:14,accepted
+13,CC-730933,packed salads,16,2026-07-01 14:44:08,accepted
+14,CC-441188,insulin pens,12,2026-07-30 16:59:11,accepted
+15,CC-137611,packed salads,22,2026-07-21 16:36:20,accepted
+16,CC-570713,packed salads,9,2026-08-26 13:22:36,accepted
+17,CC-434598,vaccines,10,2026-07-11 16:12:08,accepted
+18,CC-744113,insulin pens,16,2026-07-16 12:52:24,accepted with note
+19,CC-140295,biologic injectables,8,2026-08-27 12:37:00,accepted
+20,CC-267353,vaccines,16,2026-08-18 16:10:07,rejected
+21,CC-557759,vaccines,4,2026-07-24 08:50:11,accepted
+22,CC-886055,vaccines,5,2026-07-11 13:32:50,accepted
+23,CC-610998,biologic injectables,10,2026-08-19 11:45:28,accepted
+24,CC-794432,dairy desserts,23,2026-08-20 14:38:29,accepted
+25,CC-098226,insulin pens,8,2026-08-24 07:47:33,accepted
+26,CC-592356,packed salads,23,2026-08-13 09:47:01,accepted
+27,CC-642071,vaccines,12,2026-08-27 17:21:15,accepted
+28,CC-572544,vaccines,20,2026-07-06 09:12:40,accepted
+29,CC-773901,dairy desserts,14,2026-07-05 13:03:15,accepted
+30,CC-273991,vaccines,25,2026-07-16 09:36:51,accepted with note

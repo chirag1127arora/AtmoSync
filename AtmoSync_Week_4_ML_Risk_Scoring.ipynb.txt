@@ -1,0 +1,76 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 5,
+  "metadata": {
+    "kernelspec": {
+      "display_name": "Python 3",
+      "language": "python",
+      "name": "python3"
+    },
+    "language_info": {
+      "name": "python",
+      "version": "3.10.0"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## Week 4: Anomaly Detection, Risk Scoring & ML Baseline\n",
+        "Computes an explainable 0\u2013100 Cold-Chain Risk Score, flags anomalous readings with `IsolationForest`, trains a `RandomForestClassifier`, and exports clean CSVs for Streamlit."
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {},
+      "outputs": [],
+      "source": [
+        "from sklearn.ensemble import RandomForestClassifier, IsolationForest\n",
+        "from sklearn.model_selection import train_test_split\n",
+        "from sklearn.metrics import classification_report\n",
+        "\n",
+        "# 1. Explainable Cold-Chain Risk Score (0-100)\n",
+        "shipment_kpis[\"risk_score\"] = (\n",
+        "    np.clip(shipment_kpis[\"excursion_pct\"] * 2.5, 0, 50) +\n",
+        "    np.clip(shipment_kpis[\"seal_broken_count\"] * 30, 0, 30) +\n",
+        "    np.clip((shipment_kpis[\"temp_range\"] - 3.0) * 4, 0, 20)\n",
+        ").round(1)\n",
+        "\n",
+        "shipment_kpis[\"risk_level\"] = pd.cut(\n",
+        "    shipment_kpis[\"risk_score\"],\n",
+        "    bins=[-1, 20, 45, 100],\n",
+        "    labels=[\"Low\", \"Medium\", \"High\"]\n",
+        ")\n",
+        "\n",
+        "print(\"SHIPMENT RISK LEVEL DISTRIBUTION\")\n",
+        "print(shipment_kpis[\"risk_level\"].value_counts())\n",
+        "\n",
+        "# 2. Isolation Forest for Sensor Anomaly Detection\n",
+        "iso = IsolationForest(contamination=0.03, random_state=42)\n",
+        "master_df[\"anomaly_flag\"] = iso.fit_predict(master_df[[\"temp_c\", \"humidity_pct\"]])\n",
+        "master_df[\"is_anomaly\"] = master_df[\"anomaly_flag\"].map({1: 0, -1: 1})\n",
+        "print(f\"\\nTotal Anomalous Sensor Readings Detected: {master_df['is_anomaly'].sum()}\")\n",
+        "\n",
+        "# 3. Random Forest Classifier\n",
+        "features = [\"avg_temp\", \"temp_range\", \"avg_humidity\", \"excursion_count\", \"total_handoffs\", \"seal_broken_count\"]\n",
+        "X = shipment_kpis[features]\n",
+        "y = shipment_kpis[\"is_flagged\"]\n",
+        "\n",
+        "X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)\n",
+        "clf = RandomForestClassifier(n_estimators=100, random_state=42)\n",
+        "clf.fit(X_train, y_train)\n",
+        "y_pred = clf.predict(X_test)\n",
+        "\n",
+        "print(\"\\nCLASSIFICATION REPORT (Flagged vs Accepted Shipments)\")\n",
+        "print(classification_report(y_test, y_pred, zero_division=0))\n",
+        "\n",
+        "# 4. Export clean CSVs for Streamlit Dashboard\n",
+        "master_df.to_csv(\"atmosync_master_cleaned.csv\", index=False)\n",
+        "shipment_kpis.to_csv(\"atmosync_shipment_kpis.csv\", index=False)\n",
+        "print(\"\\nExported: atmosync_master_cleaned.csv & atmosync_shipment_kpis.csv\")"
+      ]
+    }
+  ]
+}

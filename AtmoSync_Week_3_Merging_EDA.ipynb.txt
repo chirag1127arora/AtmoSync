@@ -1,0 +1,113 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 5,
+  "metadata": {
+    "kernelspec": {
+      "display_name": "Python 3",
+      "language": "python",
+      "name": "python3"
+    },
+    "language_info": {
+      "name": "python",
+      "version": "3.10.0"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## Week 3: Master Dataset Merging & Feature Engineering\n",
+        "Merges readings, loggers, shipments, and custody handoffs; computes cold-chain excursion KPIs (`< 2\u00b0C` or `> 8\u00b0C`) and seal-break correlations."
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {},
+      "outputs": [],
+      "source": [
+        "# 1. Merge Readings + Loggers + Shipments\n",
+        "logger_shipment = loggers.merge(\n",
+        "    shipments,\n",
+        "    left_on=\"shipment_id\",\n",
+        "    right_on=\"id\",\n",
+        "    suffixes=(\"_logger\", \"_shipment\")\n",
+        ")\n",
+        "\n",
+        "master_df = readings_analysis.merge(\n",
+        "    logger_shipment,\n",
+        "    left_on=\"logger_id\",\n",
+        "    right_on=\"id_logger\",\n",
+        "    how=\"left\"\n",
+        ")\n",
+        "\n",
+        "# 2. Handoff summary per shipment\n",
+        "handoff_summary = (\n",
+        "    handoffs.groupby(\"shipment_id\")\n",
+        "    .agg(\n",
+        "        total_handoffs=(\"handoff_no\", \"count\"),\n",
+        "        seal_broken_count=(\"seal_intact\", lambda x: (~x).sum())\n",
+        "    )\n",
+        "    .reset_index()\n",
+        ")\n",
+        "\n",
+        "# 3. Shipment-level KPIs\n",
+        "shipment_kpis = (\n",
+        "    master_df.groupby([\"shipment_id\", \"shipment_ref\", \"cargo\", \"pallets\", \"receiver_verdict\"])\n",
+        "    .agg(\n",
+        "        avg_temp=(\"temp_c\", \"mean\"),\n",
+        "        min_temp=(\"temp_c\", \"min\"),\n",
+        "        max_temp=(\"temp_c\", \"max\"),\n",
+        "        temp_std=(\"temp_c\", \"std\"),\n",
+        "        avg_humidity=(\"humidity_pct\", \"mean\"),\n",
+        "        reading_count=(\"id\", \"count\"),\n",
+        "        excursion_count=(\"temp_c\", lambda x: ((x < 2.0) | (x > 8.0)).sum())\n",
+        "    )\n",
+        "    .reset_index()\n",
+        ")\n",
+        "\n",
+        "shipment_kpis = shipment_kpis.merge(handoff_summary, on=\"shipment_id\", how=\"left\")\n",
+        "shipment_kpis[\"temp_range\"] = (shipment_kpis[\"max_temp\"] - shipment_kpis[\"min_temp\"]).round(2)\n",
+        "shipment_kpis[\"excursion_pct\"] = (\n",
+        "    (shipment_kpis[\"excursion_count\"] / shipment_kpis[\"reading_count\"]) * 100\n",
+        ").round(2)\n",
+        "shipment_kpis[\"is_flagged\"] = np.where(shipment_kpis[\"receiver_verdict\"] == \"accepted\", 0, 1)\n",
+        "\n",
+        "print(\"MASTER DATASET SHAPE:\", master_df.shape)\n",
+        "print(\"SHIPMENT KPI TABLE SHAPE:\", shipment_kpis.shape)\n",
+        "display(shipment_kpis.head())"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {},
+      "outputs": [],
+      "source": [
+        "# Cargo vs Excursion Percentage\n",
+        "plt.figure(figsize=(10, 5))\n",
+        "sns.barplot(data=shipment_kpis, x=\"cargo\", y=\"excursion_pct\", hue=\"receiver_verdict\", errorbar=None)\n",
+        "plt.title(\"Temperature Excursion (%) by Cargo & Receiver Verdict\")\n",
+        "plt.xlabel(\"Cargo Type\")\n",
+        "plt.ylabel(\"Excursion Readings (%)\")\n",
+        "plt.xticks(rotation=25)\n",
+        "plt.tight_layout()\n",
+        "plt.show()\n",
+        "\n",
+        "# Seal Integrity vs Verdict\n",
+        "print(\"\\nSEAL BROKEN VS RECEIVER VERDICT\")\n",
+        "display(pd.crosstab(shipment_kpis[\"seal_broken_count\"] > 0, shipment_kpis[\"receiver_verdict\"], margins=True))\n",
+        "\n",
+        "# Correlation Heatmap\n",
+        "numeric_cols = [\"pallets\", \"avg_temp\", \"temp_std\", \"temp_range\", \"avg_humidity\",\n",
+        "                \"excursion_count\", \"total_handoffs\", \"seal_broken_count\", \"is_flagged\"]\n",
+        "plt.figure(figsize=(9, 6))\n",
+        "sns.heatmap(shipment_kpis[numeric_cols].corr(), annot=True, cmap=\"coolwarm\", fmt=\".2f\")\n",
+        "plt.title(\"AtmoSync Shipment KPI Correlation Matrix\")\n",
+        "plt.tight_layout()\n",
+        "plt.show()"
+      ]
+    }
+  ]
+}
