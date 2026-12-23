@@ -2,9 +2,9 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-st.set_page_config(page_title="AtmoSync Cold-Chain Dashboard", layout="wide")
+st.set_page_config(page_title="AtmoSync Micro-Climate Arbitrage Analytics", layout="wide")
 
-st.title("AtmoSync Cold-Chain Intelligence Dashboard")
+st.title("AtmoSync Micro-Climate Arbitrage Analytics Dashboard")
 st.caption("Temperature excursion tracking, custody integrity & shipment risk scoring")
 
 @st.cache_data
